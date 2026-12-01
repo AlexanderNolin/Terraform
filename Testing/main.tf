@@ -2,6 +2,23 @@ provider "aws" {
   region = "us-east-2"
 }
 
+variable "http_port" {
+  type = number
+  description = "http port"
+  default = 8080
+}
+
+data "aws_vpc" "default" {
+  default = true
+}
+
+data "aws_subnets" "default"{
+  filter{
+    name= "vpc-id"
+    values=[data.aws_vpc.default.id]
+  }
+}
+
 resource "aws_launch_template" "example" {
   image_id      = "ami-0fb653ca2d3203ac1"
   instance_type = "t3.micro"
