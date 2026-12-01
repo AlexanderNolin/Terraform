@@ -2,21 +2,41 @@ provider "aws" {
   region = "us-east-2"
 }
 
-resource "aws_instance" "example" {
-  ami           = "ami-0fb653ca2d3203ac1"
+resource "aws_launch_template" "example" {
+  image_id      = "ami-0fb653ca2d3203ac1"
   instance_type = "t3.micro"
-  vpc_security_group_ids = [aws_security_group.instance.id]
 
-  user_data=<<-EOF
+  user_data = base64encode(<<-EOF
     #!/bin/bash
     echo "Hello, World" > index.html
     nohup busybox httpd -f -p ${var.http_port} &
-    EOF
+  EOF
+  )
 
-  user_data_replace_on_change=true
+  network_interfaces {
+    associate_public_ip_address = true
+    security_groups=[aws_security_group.instance.id]
+  }
 
-  tags={
-    Name="terraform-example"
+  lifecycle{
+    create_before_destroy=true
+  }
+}
+
+resource "aws_autoscaling_group" "example" {
+  min_size= 2
+  max_size= 10
+  vpc_zone_identifier= data.aws_subnets.default.ids
+
+  launch_template {
+    id      = aws_launch_template.example.id
+    version = "$Latest"
+  }
+
+  tag {
+    key="Name"
+    value="terraform_asg_example"
+    propagate_at_launch=true
   }
 }
 
@@ -37,7 +57,13 @@ variable "http_port" {
   default = 8080
 }
 
-output "public_ip" {
-  description = "the public ip of the AWS instance"
-  value = aws_instance.example.public_ip
+data "aws_vpc" "default" {
+  default = true
+}
+
+data "aws_subnets" "default"{
+  filter{
+    name= "vpc-id"
+    values=[data.aws_vpc.default.id]
+  }
 }
