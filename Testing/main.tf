@@ -52,14 +52,13 @@ resource "aws_autoscaling_group" "example" {
     id      = aws_launch_template.example.id
     version = "$Latest"
   }
-
+  
   tag {
     key                 = "Name"
     value               = "terraform_asg_example"
     propagate_at_launch = true
   }
 }
-
 resource "aws_security_group" "instance" {
   name = "terraform-example-instance"
 
