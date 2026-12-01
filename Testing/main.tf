@@ -59,6 +59,7 @@ resource "aws_autoscaling_group" "example" {
     propagate_at_launch = true
   }
 }
+
 resource "aws_security_group" "instance" {
   name = "terraform-example-instance"
 
