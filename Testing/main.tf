@@ -10,7 +10,7 @@ resource "aws_instance" "example" {
   user_data=<<-EOF
     #!/bin/bash
     echo "Hello, World" > index.html
-    nohup busybox httpd -f -p 8080 &
+    nohup busybox httpd -f -p ${var.http_port} &
     EOF
 
   user_data_replace_on_change=true
@@ -24,9 +24,20 @@ resource "aws_security_group" "instance"{
   name="terraform-example-instance"
 
   ingress{
-    from_port=8080
-    to_port=8080
+    from_port=var.http_port
+    to_port=var.http_port
     protocol="tcp"
     cidr_blocks=["0.0.0.0/0"]
   }
+}
+
+variable "http_port" {
+  type = number
+  description = "http port"
+  default = 8080
+}
+
+output "public_ip" {
+  description = "the public ip of the AWS instance"
+  value = aws_instance.example.public_ip
 }
