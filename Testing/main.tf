@@ -1,5 +1,5 @@
 provider "aws" {
-  region = "us-east-1-atl-2"
+  region = "us-east-1"
 }
 
 variable "http_port" {
@@ -20,8 +20,8 @@ data "aws_subnets" "default" {
 }
 
 resource "aws_launch_template" "example" {
-  image_id      = "ami-0fb653ca2d3203ac1"
-  instance_type = "t3.nano"
+  image_id      = "ami-014035e58e83d7505"
+  instance_type = "t3.micro"
 
   user_data = base64encode(<<-EOF
     #!/bin/bash
