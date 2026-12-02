@@ -1,5 +1,5 @@
 provider "aws" {
-  region = "us-east-2"
+  region = "us-east-1-atl-2"
 }
 
 variable "http_port" {
@@ -21,7 +21,7 @@ data "aws_subnets" "default" {
 
 resource "aws_launch_template" "example" {
   image_id      = "ami-0fb653ca2d3203ac1"
-  instance_type = "t3.micro"
+  instance_type = "t3.nano"
 
   user_data = base64encode(<<-EOF
     #!/bin/bash
@@ -52,7 +52,7 @@ resource "aws_autoscaling_group" "example" {
     id      = aws_launch_template.example.id
     version = "$Latest"
   }
-  
+
   tag {
     key                 = "Name"
     value               = "terraform_asg_example"
